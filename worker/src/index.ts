@@ -384,7 +384,13 @@ async function clearPinFail(db: DrizzleD1Database, identifier: string) {
 // ============================================================
 const app = new Hono<{ Bindings: Env; Variables: Variables }>()
 
-app.use('*', cors({ origin: '*' }))
+app.use('*', cors({
+  origin: (origin, c) => {
+    const list = (c.env.ALLOWED_ORIGINS ?? '*').split(',').map((s: string) => s.trim()).filter(Boolean)
+    if (list.includes('*')) return '*'
+    return list.includes(origin) ? origin : ''
+  },
+}))
 
 // Auth middleware: attach db + validate Bearer token
 app.use('/api/*', async (c, next) => {

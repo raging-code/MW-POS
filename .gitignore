@@ -36,3 +36,9 @@ backup.sql
 backup*.sql
 
 *.bak
+
+# added by patch-hygiene
+android/app/release/
+*.tsbuildinfo
+worker/.dev.vars
+*.bak-*

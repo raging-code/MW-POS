@@ -1,88 +1,33 @@
-# Release APK
-cd "project root"
+<!-- patched-by: patch-hygiene -->
+# MW POS (MangoWarrior)
+
+Point-of-sale system: React + Vite web app, packaged for Android with Capacitor,
+backed by a Cloudflare Worker (Hono + Drizzle) and a D1 database. Receipts print
+to a Bluetooth ESC/POS thermal printer.
+
+**Full documentation: [docs/README.md](docs/README.md)**
+
+## Quick commands
+
+```bash
+npm install && npm run dev            # frontend (Vite)
+cd worker && npm install && npx wrangler dev    # backend on :8787
+```
+
+## Deploy backend
+```bash
+cd worker
+npx wrangler deploy
+```
+Apply DB migrations first when there are new files: `npm run db:migrate:remote`
+(back up with `npx wrangler d1 export pos-db --remote --output backup.sql`).
+
+## Release APK
+```bash
 npm run build
 npx cap sync android
-cd "android"
-.\gradlew assembleRelease
-
-.\gradlew clean assembleRelease FOR CLEAN ASSEMBLE
-Find the APK here: android/app/build/outputs/apk/release/app-release.apk
-
-# React + TypeScript + Vite
-
-## Deploy new index.ts (backend)
-cd C:\Users\eugen\pos-system\worker or cd \File location worker folder
-npx wrangler deploy
-
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+cd android
+./gradlew clean assembleRelease       # Windows: .\gradlew clean assembleRelease
 ```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Output: `android/app/build/outputs/apk/release/app-release.apk`
+Bump `versionCode`/`versionName` in `android/app/build.gradle` first.
