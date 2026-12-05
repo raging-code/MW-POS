@@ -92,16 +92,6 @@ export function useUsersList() {
   })
 }
 
-export function useUsersListAuth() {
-  const api = useApi()
-  const token = useAuthStore(s => s.token)
-  return useQuery({
-    queryKey: ['users-list-auth'],
-    queryFn: ({ signal }) => api.get<User[]>('/auth/users', signal),
-    enabled: !!token,
-  })
-}
-
 export function useLogin() {
   return useMutation({
     mutationFn: ({ user_id, pin }: { user_id: string; pin: string }) =>

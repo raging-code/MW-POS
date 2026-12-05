@@ -152,7 +152,6 @@ function computeItemTotals(
   pwdPct: number
 ): CartItem {
   const addons_total = item.addons.reduce((s, a) => s + a.addon_price * a.qty, 0);
-  const perUnit = item.base_price + addons_total;
   const total_before_discount = (item.base_price * item.qty) + addons_total;
   // CHANGED: SC/PWD are now a FIXED PESO AMOUNT off the line, not a
   // percentage. scPct/pwdPct now hold peso amounts (names kept as-is to

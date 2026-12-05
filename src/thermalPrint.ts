@@ -51,7 +51,6 @@ const ALIGN_LEFT:    number[] = [ESC, 0x61, 0x00];
 const BOLD_ON:       number[] = [ESC, 0x45, 0x01];
 const BOLD_OFF:      number[] = [ESC, 0x45, 0x00];
 const DOUBLE_HEIGHT: number[] = [ESC, 0x21, 0x10];
-const NORMAL_SIZE:   number[] = [ESC, 0x21, 0x00];
 // REVERTED: ESC M (Font A/B select) isn't supported on this GOOJPRT
 // PT-210 unit — sending it stopped the printer from printing anything
 // past the header. Back to the printer's default font only.
@@ -100,11 +99,6 @@ export function forgetPrinter(): void {
   localStorage.removeItem(STORAGE_KEY_ADDRESS);
   localStorage.removeItem(STORAGE_KEY_NAME);
   localStorage.removeItem(STORAGE_KEY_WIDTH);
-}
- 
-export function getCachedPaperWidth(): PaperWidth | null {
-  const saved = getSavedPrinter();
-  return saved ? saved.width : null;
 }
  
 // ─── Capacitor / native bridge detection ──────────────────────────────────────

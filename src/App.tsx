@@ -4,7 +4,7 @@ import React, {
 import { format, parseISO, startOfWeek, endOfWeek } from 'date-fns';
 import { clsx } from 'clsx';
 import {
-  ShoppingCart, Search, X, Plus, Minus, ChevronDown, ChevronUp,
+  ShoppingCart, Search, X, Plus, Minus,
   LogOut, Users, BarChart2, Settings, Package, Receipt,
   AlertTriangle, Printer, Trash2, Edit2, RefreshCw,
   DollarSign, TrendingUp, Menu as MenuIcon, ShieldCheck,
@@ -26,7 +26,7 @@ import {
   useCreateHeldOrder, useDeleteHeldOrder, useCheckout, useSales,
   useSaleDetail, useVoidSale, useRefundSale,
   useReprintSale, useSalesReport, useSettings, useUpdateSettings, usePurgeAllSales,
-  useUsers, useCreateUser, useUpdateUser, useDeleteUser, useResetPin,
+  useUsers, useCreateUser, useUpdateUser, useResetPin,
   useAuditLogs, useToggleAvailability, useCreateMenuItem,
   useUpdateMenuItem, useDeleteMenuItem, useCreateCategory, useUpdateCategory,
   useUpdateAddon, useDeleteAddon, useCreateAddon, useEditSale,
@@ -3249,7 +3249,6 @@ const SalesByItemPanel = memo(function SalesByItemPanel({
 
 function SalesPage() {
   const [salesTab, setSalesTab] = useState<'receipts' | 'by_item'>('receipts');
-  const openPinModal = useUIStore(s => s.openPinModal);
   const [dateFrom, setDateFrom] = useState(getManilaDateString());
   const [dateTo, setDateTo] = useState(getManilaDateString());
   const [statusFilter, setStatusFilter] = useState('');
