@@ -19,6 +19,10 @@ import { eq, and, desc, asc, gte, lte, sql, not, or, inArray, type SQL } from 'd
 type Env = {
   DB: D1Database
   TIMEZONE: string
+  // Optional comma-separated CORS allow-list, e.g.
+  //   "https://your-app.pages.dev,https://localhost,capacitor://localhost"
+  // Unset or "*" keeps the old behaviour (any origin).
+  ALLOWED_ORIGINS?: string
   // NEW: required to call GET /api/init. Set via:
   //   cd worker && npx wrangler secret put SETUP_KEY
   SETUP_KEY?: string
