@@ -10,13 +10,13 @@
     "db:create": "wrangler d1 create pos-db"
   },
   "dependencies": {
-    "drizzle-orm": "^0.29.3",
-    "hono": "^4.0.0"
+    "drizzle-orm": "^0.45.2",
+    "hono": "^4.12.23"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20240117.0",
-    "drizzle-kit": "^0.20.14",
-    "typescript": "^5.3.3",
-    "wrangler": "^3.24.0"
+    "@cloudflare/workers-types": "^4.20260527.1",
+    "drizzle-kit": "^0.31.10",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.95.0"
   }
 }
