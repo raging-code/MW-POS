@@ -42,3 +42,8 @@ android/app/release/
 *.tsbuildinfo
 worker/.dev.vars
 *.bak-*
+# signing secrets
+android/keystore.properties
+keystore.properties
+*.jks
+*.keystore

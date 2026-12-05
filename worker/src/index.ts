@@ -23,6 +23,8 @@ type Env = {
   //   "https://your-app.pages.dev,https://localhost,capacitor://localhost"
   // Unset or "*" keeps the old behaviour (any origin).
   ALLOWED_ORIGINS?: string
+  // Price verification on POST /api/sales: "off" | "log" (default) | "enforce"
+  PRICE_CHECK?: string
   // NEW: required to call GET /api/init. Set via:
   //   cd worker && npx wrangler secret put SETUP_KEY
   SETUP_KEY?: string
@@ -470,7 +472,8 @@ app.post('/api/auth/login', async (c) => {
     id: uid(), user_id: user.id, token: tok, expires_at: addHours(12), created_at: nowISO(),
   })
 
-  return jsonOk({ token: tok, user: { id: user.id, name: user.name, role: user.role } })
+  // Extra field, present ONLY when the default PIN was used, so the app can warn.
+  return jsonOk({ token: tok, user: { id: user.id, name: user.name, role: user.role }, ...(body.pin === '123456' ? { default_pin: true } : {}) })
 })
 
 // POST /api/auth/logout
@@ -1131,6 +1134,49 @@ app.post('/api/sales', async (c) => {
       category_name: categoryNameByItemId.get(item.item_id) ?? null,
       option_kind: match?.option_kind ?? null,
       stock_units: match?.stock_units ?? 1,
+    }
+  }
+
+  // [price-check] Verify client-sent prices against the DB.
+  // PRICE_CHECK = "off" | "log" (default) | "enforce"   (worker var in wrangler.toml)
+  //   log     -> record mismatches in the audit log + worker logs; sale proceeds as before
+  //   enforce -> reject mismatching sales with 409
+  // If this check itself throws, the sale proceeds: verification never blocks selling.
+  const priceMode = (c.env.PRICE_CHECK ?? 'log').toLowerCase()
+  if (priceMode === 'log' || priceMode === 'enforce') {
+    try {
+      const wantedAddonIds = [...new Set(body.items.flatMap(i => (i.addons ?? []).map(a => a.addon_id)))]
+      const addonPriceRows = wantedAddonIds.length
+        ? await db.select({ id: addons.id, price: addons.price }).from(addons).where(inArray(addons.id, wantedAddonIds))
+        : []
+      const addonPriceById = new Map(addonPriceRows.map(r => [r.id, r.price]))
+      const cents = (n: number) => Math.round(n * 100)
+      const problems: string[] = []
+      for (const it of body.items) {
+        if (!Number.isFinite(it.qty) || it.qty <= 0) problems.push('bad qty ' + it.qty + ' for ' + it.item_name)
+        const allSizes = sizeRowsForOrder.filter(s => s.item_id === it.item_id)
+        if (allSizes.length) {
+          const candidates = allSizes.filter(s => it.size_name == null || s.name === it.size_name)
+          if (!candidates.some(s => cents(s.price) === cents(it.base_price))) {
+            problems.push('price ' + it.base_price + ' for ' + it.item_name + ' (' + (it.size_name ?? 'no size') + ') is not in the menu')
+          }
+        }
+        for (const a of it.addons ?? []) {
+          if (!Number.isFinite(a.qty) || a.qty <= 0) problems.push('bad add-on qty ' + a.qty + ' for ' + a.addon_name)
+          const dbPrice = addonPriceById.get(a.addon_id)
+          if (dbPrice === undefined) problems.push('unknown add-on ' + a.addon_name)
+          else if (cents(dbPrice) !== cents(a.addon_price)) problems.push('add-on ' + a.addon_name + ' sent ' + a.addon_price + ', menu says ' + dbPrice)
+        }
+      }
+      if (problems.length) {
+        console.warn('[price-check] ' + priceMode + ': ' + problems.join(' | '))
+        await createAuditLog(db, actor.id, 'price_mismatch', 'sale', null, null, { mode: priceMode, problems: problems.slice(0, 20) }, null)
+        if (priceMode === 'enforce') {
+          return jsonErr('Order prices do not match the current menu. Please refresh the menu and try again.', 409)
+        }
+      }
+    } catch (err) {
+      console.warn('[price-check] skipped: ' + (err instanceof Error ? err.message : String(err)))
     }
   }
 
@@ -1888,6 +1934,7 @@ app.post('/api/inventory/items', async (c) => {
   const body = await c.req.json<{ name: string; unit: string }>()
   const id = uid()
   await db.insert(inventoryItems).values({ id, name: body.name, unit: body.unit, created_at: nowISO() })
+  try { await createAuditLog(db, actor.id, 'create_inventory_item', 'inventory_item', id, null, { name: body.name, unit: body.unit }, null) } catch { /* audit must never break the request */ }
   return jsonOk({ id })
 })
 
@@ -1914,6 +1961,7 @@ app.post('/api/inventory/transactions', async (c) => {
   await db.update(inventoryItems)
     .set({ current_stock: sql`current_stock + ${delta}` })
     .where(eq(inventoryItems.id, body.item_id))
+  try { await createAuditLog(db, actor.id, 'inventory_' + body.type, 'inventory_item', body.item_id, { current_stock: item.current_stock }, { qty: body.qty, cost: body.cost }, body.reason ?? null) } catch { /* audit must never break the request */ }
   return jsonOk({ id })
 })
 

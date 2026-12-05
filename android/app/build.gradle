@@ -1,6 +1,11 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 
+// Signing credentials come from android/keystore.properties (gitignored) or MWPOS_* env vars.
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) { keystorePropsFile.withInputStream { keystoreProps.load(it) } }
+
 android {
     namespace "com.mwpos.app"
     compileSdk 36
@@ -18,11 +23,13 @@ android {
 
     signingConfigs {
         release {
-            // Make sure this file exists, or generate one (see below)
-            storeFile file("C:/Users/eugen/mwposkey")
-            storePassword "29567234"
-            keyAlias "key0"
-            keyPassword "29567234"
+            def ksFile = keystoreProps['storeFile'] ?: System.getenv('MWPOS_STORE_FILE')
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword keystoreProps['storePassword'] ?: System.getenv('MWPOS_STORE_PASSWORD')
+                keyAlias keystoreProps['keyAlias'] ?: System.getenv('MWPOS_KEY_ALIAS') ?: 'key0'
+                keyPassword keystoreProps['keyPassword'] ?: System.getenv('MWPOS_KEY_PASSWORD')
+            }
         }
     }
 

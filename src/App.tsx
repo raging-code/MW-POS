@@ -800,6 +800,9 @@ function LoginPage() {
       const res = await login.mutateAsync({ user_id: user.id, pin: pinValue });
       pinLockoutState.reset();
       authLogin(res.user, res.token);
+      if ((res as { default_pin?: boolean }).default_pin) {
+        toast('Security: this account still uses the default PIN 123456 — please change it (Admin → Employees → Reset PIN).', 'error');
+      }
       navigate(res.user.role === 'admin' ? 'admin_dashboard' : 'pos');
     } catch (err) {
       // Bug #4c: surface real backend message (e.g. rate-limit "Try again after…")

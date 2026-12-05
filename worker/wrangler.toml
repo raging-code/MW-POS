@@ -6,6 +6,8 @@ account_id = "d2c1276fa8c98af957577e3a5cf8480f"
 
 [vars]
 TIMEZONE = "Asia/Manila"
+ALLOWED_ORIGINS = "https://mwarriorpos.pages.dev,https://localhost,capacitor://localhost"
+PRICE_CHECK = "log"   # off | log | enforce  (see docs/security/hardening.md)
 
 [[d1_databases]]
 binding = "DB"

@@ -9,7 +9,7 @@
 4. **`GET /auth/users` is public** and lists every active staff name, ID and role. Needed for the login picker, but it enables targeted PIN guessing (rate-limited to 5/15 min per user). *(auth routes)*
 5. **Purge-all** has only an admin role check and a reason string server-side (the UI adds a confirm-text step). *(worker `/sales/purge-all`)*
 6. **Identifiers committed:** Cloudflare `account_id`, D1 `database_id`, and the worker URL are in `wrangler.toml`, `.env.example`, `functions/api/[[path]].ts`. Not credentials, but avoid making the repo public. Confirm no real `.env` was ever committed.
-7. **Audit gaps:** menu, category, add-on and inventory changes and logins are not audited.
+7. **Audit gaps:** logins are not audited. (Menu/category/add-on changes were already audited; inventory changes are audited as of `patch-hardening.mjs`.)
 8. **Crew can read all held orders and settings.**
 
 ## Correctness / behaviour
